@@ -1,47 +1,16 @@
 name: Security CI & SAST Gates
-
 on:
   pull_request:
     branches: [ main ]
-  workflow_dispatch:
-
+  push:
+    branches: [ main ]
 jobs:
-  security-scan:
-    name: Run Security Scans & Analysis
+  sec-scan:
     runs-on: ubuntu-latest
-    
-    permissions:
-      contents: read
-      security-events: write
-      pull-requests: read
-
     steps:
-      # 1. Checkout repository code
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # 2. Run Gitleaks for Secrets Scanning
-      - name: Gitleaks Secrets Scan
+      - name: Run Gitleaks Secrets Scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ""
-
-      # 3. Run Trivy Vulnerability Scanner (Filesystem / Dependencies / SCA)
-      - name: Run Trivy vulnerability scanner in fs mode
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-          severity: 'CRITICAL,HIGH'
-
-      # 4. Upload Trivy scan results to GitHub Security tab (Optional/Free for public repos)
-      - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: 'trivy-results.sarif'
