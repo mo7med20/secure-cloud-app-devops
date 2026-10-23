@@ -1,0 +1,10 @@
+# 5-Member Team Domain Ownership
+/.github/                @member1-pipeline
+/lib/serverless-stack.ts @member2-serverless
+/src/lambda-functions/   @member2-serverless
+/lib/container-stack.ts  @member3-container
+/src/docker-services/    @member3-container
+/terraform/              @member4-compliance
+/docs/                   @member4-compliance @member5-architect
+/lib/base-stack.ts       @member5-architect
+/lib/observability-stack.ts @member5-architect

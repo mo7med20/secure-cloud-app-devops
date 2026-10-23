@@ -1,0 +1,12 @@
+node_modules/
+cdk.out/
+dist/
+*.js
+*.d.ts
+!jest.config.js
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.env
+*.sarif

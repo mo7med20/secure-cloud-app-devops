@@ -1,0 +1,114 @@
+name: DevSecOps Security Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+
+jobs:
+  sast-sca-iac-security:
+    name: SAST, SCA & IaC Security Scans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks (Secrets Scan)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run Gosec (Go SAST)
+        uses: securego/gosec@master
+        with:
+          args: './src/...'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Build Go Lambda
+        run: |
+          npm install
+          npm run build:go
+
+      - name: CDK Synth with CDK-Nag (IaC SAST)
+        run: npx cdk synth
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Validate & Format Check
+        run: |
+          cd terraform
+          terraform init -backend=false
+          terraform fmt -check
+          terraform validate
+
+      - name: Trivy Dependency & IaC Security Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+          ignore-unfixed: true
+
+  container-security-and-signing:
+    name: Container Security & Artifact Signing
+    needs: sast-sca-iac-security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Cosign
+        uses: sigstore/cosign-installer@v3.5.0
+
+      - name: Build Docker Image
+        run: docker build -t medpay-charge-service:${{ github.sha }} -f src/docker-services/charge/Dockerfile src/
+
+      - name: Trivy Container Image Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'medpay-charge-service:${{ github.sha }}'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+          format: 'table'
+
+      - name: Ephemeral Cosign Artifact Signing Keypair & Sign
+        run: |
+          cosign generate-key-pair
+          docker save medpay-charge-service:${{ github.sha }} -o image.tar
+          cosign sign-blob --key cosign.key --bundle image.sig.bundle --yes image.tar
+          cosign verify-blob --key cosign.pub --bundle image.sig.bundle image.tar
+        env:
+          COSIGN_PASSWORD: ""
+
+  dast-api-scan:
+    name: DAST API Penetration Scan
+    needs: container-security-and-signing
+    runs-on: ubuntu-latest
+    if: vars.LIVE_API_URL != ''
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: OWASP ZAP Baseline DAST Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ vars.LIVE_API_URL }}
