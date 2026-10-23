@@ -37,8 +37,12 @@ MedPay Vault implements a secure, defense-in-depth architecture across serverles
 │   └── docker-services/charge/     # Hardened Distroless payment microservice + Dockerfile
 ├── scripts/
 │   └── test-api-security.sh        # Automated API security verification script
-└── docs/                           # Weeks 1–4 architecture, threat model, compliance deliverables
+├── docs/                           # Weeks 1–4 architecture, threat model, compliance deliverables
+├── AWS_SERVICES.md                 # Complete catalog of all 18 AWS services and compliance roles
+└── README.md
 ```
+
+> **AWS Architecture Reference:** See [`AWS_SERVICES.md`](file:///home/robot/Documents/DevOps-DPEI/AWS_SERVICES.md) for the master catalog of all 18 AWS services used, their exact code locations in CDK & Terraform, and their regulatory compliance mappings.
 
 ---
 
