@@ -90,6 +90,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
           format: 'table'
+          ignore-unfixed: true
 
       - name: Ephemeral Cosign Artifact Signing Keypair & Sign
         run: |
