@@ -5,6 +5,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
@@ -38,6 +39,10 @@ export class ContainerStack extends cdk.Stack {
       imageTagMutability: ecr.TagMutability.IMMUTABLE,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
+    this.ecrRepo.addLifecycleRule({
+      maxImageCount: 30,
+      description: 'Retain last 30 container images to optimize storage costs',
+    });
 
     // 2. AWS Secrets Manager for Runtime Container Secrets Injection
     const paymentGatewaySecret = new secretsmanager.Secret(this, 'PaymentGatewaySecret', {
@@ -50,10 +55,10 @@ export class ContainerStack extends cdk.Stack {
       },
     });
 
-    // 3. ECS Cluster with Container Insights Enabled
+    // 3. ECS Cluster with Enhanced Container Insights Enabled
     const cluster = new ecs.Cluster(this, 'MedPayEcsCluster', {
       vpc: props.vpc,
-      containerInsights: true,
+      containerInsightsV2: ecs.ContainerInsights.ENHANCED,
     });
 
     // 4. Fargate Task Definition (Non-Root + Secrets Injection + X-Ray Sidecar)
@@ -63,6 +68,13 @@ export class ContainerStack extends cdk.Stack {
     });
 
     props.table.grantReadWriteData(taskDef.taskRole);
+    taskDef.taskRole.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: ['xray:PutTraceSegments', 'xray:PutTelemetryRecords'],
+        resources: ['*'],
+      })
+    );
 
     const logGroup = new logs.LogGroup(this, 'ChargeContainerLogs', {
       retention: logs.RetentionDays.ONE_MONTH,
@@ -119,6 +131,9 @@ export class ContainerStack extends cdk.Stack {
       securityGroups: [containerSg],
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
       assignPublicIp: false,
+      circuitBreaker: { rollback: true },
+      minHealthyPercent: 100,
+      maxHealthyPercent: 200,
     });
 
     // 6. Internal NLB + API Gateway VPC Link to Private ECS Service
