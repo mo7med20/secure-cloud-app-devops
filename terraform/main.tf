@@ -19,7 +19,7 @@ provider "aws" {
   }
 }
 
-# 1. Read DynamoDB Table ARN from Member 5's AWS CDK BaseStack via SSM
+# 1. Read DynamoDB Table ARN from AWS CDK BaseStack via SSM Parameter Store
 data "aws_ssm_parameter" "dynamodb_table_arn" {
   name = "/medpay/db/table-arn"
 }
@@ -43,7 +43,7 @@ resource "aws_backup_plan" "medpay_daily_dr_plan" {
   rule {
     rule_name         = "daily-hipaa-pci-backup"
     target_vault_name = aws_backup_vault.medpay_dr_vault.name
-    schedule          = "cron(0 3 ? * * *)" # Daily at 03:00 UTC
+    schedule          = "cron(0 3 ? * * *)"
     start_window      = 60
     completion_window = 180
 
@@ -80,32 +80,42 @@ resource "aws_backup_selection" "dynamodb_backup_selection" {
   ]
 }
 
-# 4. AWS Config Conformance Pack for HIPAA / PCI-DSS Continuous Auditing
+# 4. AWS Config Conformance Pack for HIPAA / GDPR / PCI-DSS Continuous Auditing
 resource "aws_config_conformance_pack" "hipaa_security_pack" {
   name = "MedPay-HIPAA-PCI-Security-Conformance-Pack"
 
-  template_body = <<EOT
-Resources:
-  DynamoDbPitRecoveryCheck:
-    Type: AWS::Config::ConfigRule
-    Properties:
-      ConfigRuleName: dynamodb-pitr-enabled
-      Source:
-        Owner: AWS
-        SourceIdentifier: DYNAMODB_PITR_ENABLED
-  EncryptedVolumesCheck:
-    Type: AWS::Config::ConfigRule
-    Properties:
-      ConfigRuleName: encrypted-volumes
-      Source:
-        Owner: AWS
-        SourceIdentifier: ENCRYPTED_VOLUMES
-  IamRootMfaCheck:
-    Type: AWS::Config::ConfigRule
-    Properties:
-      ConfigRuleName: root-account-mfa-enabled
-      Source:
-        Owner: AWS
-        SourceIdentifier: ROOT_ACCOUNT_MFA_ENABLED
-EOT
+  template_body = jsonencode({
+    Resources = {
+      DynamoDbPitrCheck = {
+        Type = "AWS::Config::ConfigRule"
+        Properties = {
+          ConfigRuleName = "medpay-dynamodb-pitr-enabled"
+          Source = {
+            Owner            = "AWS"
+            SourceIdentifier = "DYNAMODB_PITR_ENABLED"
+          }
+        }
+      }
+      EncryptedVolumesCheck = {
+        Type = "AWS::Config::ConfigRule"
+        Properties = {
+          ConfigRuleName = "medpay-encrypted-volumes"
+          Source = {
+            Owner            = "AWS"
+            SourceIdentifier = "ENCRYPTED_VOLUMES"
+          }
+        }
+      }
+      IamRootMfaCheck = {
+        Type = "AWS::Config::ConfigRule"
+        Properties = {
+          ConfigRuleName = "medpay-root-account-mfa-enabled"
+          Source = {
+            Owner            = "AWS"
+            SourceIdentifier = "ROOT_ACCOUNT_MFA_ENABLED"
+          }
+        }
+      }
+    }
+  })
 }

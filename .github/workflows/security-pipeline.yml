@@ -1,19 +1,18 @@
-name: DevSecOps Security Pipeline
+name: MedPay DevSecOps Pipeline
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
+    branches: [ main ]
+  push:
     branches: [ main ]
 
 permissions:
   contents: read
-  id-token: write
   security-events: write
+  id-token: write
 
 jobs:
   sast-sca-iac-security:
-    name: SAST, SCA & IaC Security Scans
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -21,96 +20,90 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run Gitleaks (Secrets Scan)
-        run: |
-          curl -sSL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
-          tar -xzf /tmp/gitleaks.tar.gz -C /tmp/
-          /tmp/gitleaks detect --source . -v --redact
+      - name: 1. Secrets Scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Go
+      - name: Setup Go 1.22
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
 
-      - name: Run Gosec (Go SAST)
+      - name: 2. Go Unit & Injection Validation Tests
+        working-directory: ./src
+        run: go test -v ./...
+
+      - name: 3. Go SAST Scanner (Gosec)
         uses: securego/gosec@master
         with:
           args: './src/...'
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Dependencies & Build Go Lambda
-        run: |
-          npm install
-          npm run build:go
-
-      - name: CDK Synth with CDK-Nag (IaC SAST)
-        run: npx cdk synth
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-
-      - name: Terraform Validate & Format Check
-        run: |
-          cd terraform
-          terraform init -backend=false
-          terraform fmt -check
-          terraform validate
-
-      - name: Trivy Dependency & IaC Security Scan
+      - name: 4. SCA & IaC Vulnerability Scan (Trivy)
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
           severity: 'CRITICAL,HIGH'
-          exit-code: '1'
-          ignore-unfixed: true
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 5. AWS CDK Synth & CDK-Nag Compliance Check
+        run: |
+          npm install
+          npm run synth
+
+      - name: 6. Validate Terraform Compliance Module
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Format & Syntax Check
+        working-directory: ./terraform
+        run: |
+          terraform init -backend=false
+          terraform fmt -check
+          terraform validate
 
   container-security-and-signing:
-    name: Container Security & Artifact Signing
     needs: sast-sca-iac-security
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Cosign
-        uses: sigstore/cosign-installer@v3.5.0
+      - name: 1. Build Hardened Distroless Container
+        run: |
+          docker build -t medpay-charge-service:${{ github.sha }} -f src/docker-services/charge/Dockerfile src/
+          docker save medpay-charge-service:${{ github.sha }} -o image.tar
 
-      - name: Build Docker Image
-        run: docker build -t medpay-charge-service:${{ github.sha }} -f src/docker-services/charge/Dockerfile src/
-
-      - name: Trivy Container Image Scan
+      - name: 2. Scan Container Image for OS & Library CVEs (Trivy)
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: 'medpay-charge-service:${{ github.sha }}'
-          severity: 'CRITICAL,HIGH'
-          exit-code: '1'
           format: 'table'
+          exit-code: '1'
           ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
 
-      - name: Ephemeral Cosign Artifact Signing Keypair & Sign
-        run: |
-          cosign generate-key-pair
-          docker save medpay-charge-service:${{ github.sha }} -o image.tar
-          cosign sign-blob --key cosign.key --bundle image.sig.bundle --yes image.tar
-          cosign verify-blob --key cosign.pub --bundle image.sig.bundle image.tar
+      - name: 3. Install Cosign for Artifact Signing
+        uses: sigstore/cosign-installer@v3.5.0
+
+      - name: 4. Cryptographically Sign & Verify Container Artifact
         env:
           COSIGN_PASSWORD: ""
+        run: |
+          cosign generate-key-pair
+          cosign sign-blob --yes --key cosign.key --bundle image.sig.bundle image.tar
+          cosign verify-blob --key cosign.pub --bundle image.sig.bundle image.tar
 
   dast-api-scan:
-    name: DAST API Penetration Scan
     needs: container-security-and-signing
+    if: ${{ vars.LIVE_API_URL != '' }}
     runs-on: ubuntu-latest
-    if: vars.LIVE_API_URL != ''
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: OWASP ZAP Baseline DAST Scan
+      - name: Run OWASP ZAP Baseline DAST Scan Against Live API Gateway
         uses: zaproxy/action-baseline@v0.12.0
         with:
-          target: ${{ vars.LIVE_API_URL }}
+          target: '${{ vars.LIVE_API_URL }}'

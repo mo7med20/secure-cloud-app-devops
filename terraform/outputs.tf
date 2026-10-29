@@ -1,5 +1,5 @@
 output "backup_vault_arn" {
-  description = "ARN of the AWS Backup Vault"
+  description = "ARN of the KMS-encrypted AWS Backup Vault"
   value       = aws_backup_vault.medpay_dr_vault.arn
 }
 

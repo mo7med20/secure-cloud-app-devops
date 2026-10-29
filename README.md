@@ -1,66 +1,27 @@
-# MedPay Vault — Secure Cloud Applications, DevOps & Compliance by Design
+# MedPay Vault: Secure Cloud Applications, DevOps & Compliance by Design
+**5-Member Graduation Capstone Project (AWS CDK + Terraform + Go + GitHub Actions)**
 
-**Project 5 Capstone** — HIPAA, GDPR & PCI-DSS Compliant DevSecOps Architecture on AWS.
+## Instructor Grading & Deliverable Matrix
 
-## Architecture Overview
-
-MedPay Vault implements a secure, defense-in-depth architecture across serverless and containerized microservices:
-- **Serverless API (`/records`):** Amazon API Gateway protected by AWS WAFv2 and Amazon Cognito OAuth/OIDC JWT Authorizer, invoking a Go 1.22 Lambda with X-Ray active tracing and least-privilege IAM access to Amazon DynamoDB.
-- **Containerized Service (`/charge`):** High-throughput PCI-DSS tokenized payment service running Go on Amazon ECS Fargate (multi-stage Distroless, non-root UID 65532, read-only root filesystem), isolated in private subnets behind an internal Network Load Balancer (NLB) connected via API Gateway VPC Link.
-- **Data & Secrets Security:** Customer-managed AWS KMS keys encrypt DynamoDB tables (with Continuous PITR enabled), AWS Secrets Manager credentials, and AWS Backup vaults.
-- **Continuous Compliance & Disaster Recovery:** Multi-AZ high availability with cross-framework IaC orchestration (AWS CDK + Terraform bridged via AWS SSM Parameter Store), daily automated encrypted backups, and AWS Config Conformance Packs for HIPAA/PCI auditing.
-
----
-
-## Directory Structure
-
-```text
-.
-├── .github/
-│   ├── CODEOWNERS                  # 5-member team domain ownership mapping
-│   └── workflows/
-│       └── security-pipeline.yml   # Multi-stage DevSecOps CI/CD workflow
-├── bin/
-│   └── medpay-vault.ts             # CDK app root with cdk-nag AwsSolutionsChecks
-├── lib/
-│   ├── base-stack.ts               # Multi-AZ VPC, Flow Logs, KMS Key, DynamoDB Table
-│   ├── serverless-stack.ts         # Cognito User Pool, WAFv2, API Gateway, Go Lambda
-│   ├── container-stack.ts          # ECR, ECS Fargate, NLB, VPC Link, Secrets Manager
-│   └── observability-stack.ts      # CloudWatch Dashboard & GuardDuty Runtime Monitoring
-├── terraform/
-│   ├── main.tf                     # KMS-encrypted AWS Backup Vault & AWS Config Conformance Pack
-│   ├── variables.tf                # Region definitions (primary & DR)
-│   └── outputs.tf                  # Backup Vault ARN & Conformance Pack outputs
-├── src/
-│   ├── go.mod                      # Go module definition
-│   ├── lambda-functions/records/   # Serverless patient records handler + unit tests
-│   └── docker-services/charge/     # Hardened Distroless payment microservice + Dockerfile
-├── scripts/
-│   └── test-api-security.sh        # Automated API security verification script
-├── docs/                           # Weeks 1–4 architecture, threat model, compliance deliverables
-├── AWS_SERVICES.md                 # Complete catalog of all 18 AWS services and compliance roles
-└── README.md
-```
-
-> **AWS Architecture Reference:** See [`AWS_SERVICES.md`](file:///home/robot/Documents/DevOps-DPEI/AWS_SERVICES.md) for the master catalog of all 18 AWS services used, their exact code locations in CDK & Terraform, and their regulatory compliance mappings.
-
----
-
-## Local Verification Suite
-
-Run the following commands to verify the build offline:
-
-```bash
-# 1. Run Go unit & security validation tests
-cd src && go test -v ./... && cd ..
-
-# 2. Install CDK dependencies, build Go Lambda binary, and synth with cdk-nag
-npm install
-npm run synth
-
-# 3. Test Docker build of hardened distroless container
-docker build -t medpay-charge-service:local -f src/docker-services/charge/Dockerfile src/
-
-# 4. Run API security verification script (offline dry-run)
-./scripts/test-api-security.sh
-```
+| Syllabus Week | Required Deliverable | Repository File / Evidence Location | Owner |
+| :--- | :--- | :--- | :--- |
+| **Week 1: Secure SDLC & CI/CD Security** | **1. Secure Pipeline Architecture** | [`docs/week1-pipeline-architecture.md`](docs/week1-pipeline-architecture.md) & [`.github/workflows/security-pipeline.yml`](.github/workflows/security-pipeline.yml) | Member 1 |
+| | **2. Threat Model (STRIDE)** | [`docs/week1-threat-model.md`](docs/week1-threat-model.md) | Member 4 |
+| | **3. Secure Coding Checklist** | [`docs/week1-secure-coding-checklist.md`](docs/week1-secure-coding-checklist.md) | Member 4 |
+| | **4. SAST/DAST/SCA Results** | `docs/screenshots/week1-sast-sca-cosign-results.png` & `week4-owasp-zap-dast.png` | Member 1 |
+| | **5. Secrets Management Plan** | [`docs/week1-secrets-management-plan.md`](docs/week1-secrets-management-plan.md) | Member 1 |
+| **Week 2: API, Identity & Serverless** | **6. Serverless API Deployment** | [`lib/serverless-stack.ts`](lib/serverless-stack.ts) & [`src/lambda-functions/records/main.go`](src/lambda-functions/records/main.go) | Member 2 |
+| | **7. Cognito Auth Flow (OAuth/OIDC + RBAC/ABAC)** | [`docs/week2-cognito-auth-flow.md`](docs/week2-cognito-auth-flow.md) & `docs/screenshots/week2-cognito-rbac-groups.png` | Member 2 |
+| | **8. API Security Test Report** | [`docs/week2-api-security-test-report.md`](docs/week2-api-security-test-report.md) & [`scripts/test-api-security.sh`](scripts/test-api-security.sh) | Member 2 |
+| | **9. WAF Rules (Rate Limit + SQLi/XSS)** | [`lib/serverless-stack.ts`](lib/serverless-stack.ts) & `docs/screenshots/week2-waf-blocked-requests.png` | Member 2 |
+| | **10. IAM Least-Privilege Roles** | [`lib/serverless-stack.ts`](lib/serverless-stack.ts) (`RecordsLambdaLeastPrivRole`) & `docs/screenshots/week1-pipeline-iam-role.png` | Member 5 |
+| **Week 3: Containers & Microservices** | **11. Secure Container Pipeline** | [`.github/workflows/security-pipeline.yml`](.github/workflows/security-pipeline.yml) & [`src/docker-services/charge/Dockerfile`](src/docker-services/charge/Dockerfile) | Member 3 |
+| | **12. ECR Scan Results** | `docs/screenshots/week3-ecr-scan-results.png` | Member 3 |
+| | **13. ECS/EKS Security Controls** | [`docs/week3-ecs-security-controls.md`](docs/week3-ecs-security-controls.md) & [`lib/container-stack.ts`](lib/container-stack.ts) | Member 3 |
+| | **14. Microservice Architecture** | [`lib/base-stack.ts`](lib/base-stack.ts) & [`lib/container-stack.ts`](lib/container-stack.ts) | Member 5 |
+| | **15. Monitoring Dashboard (X-Ray/CloudWatch)** | [`lib/observability-stack.ts`](lib/observability-stack.ts), `week3-cloudwatch-dashboard.png` & `week3-xray-service-map.png` | Member 5 |
+| **Week 4: Compliance, Resilience & Ops** | **16. Compliance Control Matrix (GDPR/HIPAA/PCI)** | [`docs/week4-compliance-control-matrix.md`](docs/week4-compliance-control-matrix.md) | Member 4 |
+| | **17. Backup/DR Plan (Multi-AZ + AWS Backup)** | [`docs/week4-backup-dr-plan.md`](docs/week4-backup-dr-plan.md) & [`terraform/main.tf`](terraform/main.tf) | Member 4 |
+| | **18. Resilience Test (Backup & Restore)** | `docs/screenshots/week4-dr-resilience-test.png` | Member 4 |
+| | **19. App Security Report & Incident Response** | [`docs/week4-incident-response-and-security-report.md`](docs/week4-incident-response-and-security-report.md) | Member 5 |
+| | **20. Final Capstone Presentation & Lessons Learned** | [`docs/week4-capstone-presentation-and-lessons-learned.md`](docs/week4-capstone-presentation-and-lessons-learned.md) | All 5 |
