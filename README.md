@@ -1,6 +1,8 @@
 # MedPay Vault: Secure Cloud Applications, DevOps & Compliance by Design
 **5-Member Graduation Capstone Project (AWS CDK + Terraform + Go + GitHub Actions)**
 
+> 📋 **Team Task & Ownership Matrix:** Detailed task assignments, weekly sprint deliverables, and role ownership across all 5 members are documented in [`docs/team-task-assignment-matrix.md`](docs/team-task-assignment-matrix.md).
+
 ## Instructor Grading & Deliverable Matrix
 
 | Syllabus Week | Required Deliverable | Repository File / Evidence Location | Owner |
