@@ -3,7 +3,7 @@
 **Project:** Project 5 — "Secure Cloud Applications, DevOps & Compliance by Design"  
 **Repository:** `mo7med20/secure-cloud-app-devops`
 
-This document details all **18 AWS Services** implemented across the MedPay Vault cloud infrastructure, their exact architectural responsibilities, compliance mappings, and their configuration locations across AWS CDK and Terraform.
+This document details all **20 AWS Services** implemented across the MedPay Vault cloud infrastructure, their exact architectural responsibilities, compliance mappings, and their configuration locations across AWS CDK and Terraform.
 
 ---
 
@@ -29,6 +29,8 @@ This document details all **18 AWS Services** implemented across the MedPay Vaul
 | **16** | **AWS X-Ray** | Observability | Distributed tracing across API Gateway, Lambda, and ECS Fargate (via sidecar daemon). | Stacks & [`lib/observability-stack.ts`](file:///home/robot/Documents/DevOps-DPEI/lib/observability-stack.ts) | End-to-end distributed transaction tracing and latency bottleneck analysis. |
 | **17** | **AWS Backup** | Disaster Recovery | Automated backup vault and daily disaster recovery plan (`cron(0 3 ? * * *)`) with 35-day snapshot lifecycle retention. | [`terraform/main.tf`](file:///home/robot/Documents/DevOps-DPEI/terraform/main.tf) | GDPR Art. 32(1)(c) & HIPAA §164.308(a)(7)(ii)(A) disaster recovery readiness. |
 | **18** | **AWS Config** | Compliance | Continuous auditing conformance pack enforcing rules for DynamoDB PITR, encrypted volumes, and root MFA. | [`terraform/main.tf`](file:///home/robot/Documents/DevOps-DPEI/terraform/main.tf) | Continuous compliance governance against regulatory drift. |
+| **19** | **Amazon S3** | Storage | Encrypted, private static storage hosting the MedPay web application portal with SSL enforcement and blocked public access. | [`lib/frontend-stack.ts`](file:///home/robot/Documents/DevOps-DPEI/lib/frontend-stack.ts) | Secure hosting of client application assets with zero direct public internet exposure. |
+| **20** | **Amazon CloudFront** | CDN & Edge | High-speed global edge distribution serving the web portal with HTTPS, Origin Access Control (OAC), and security headers. | [`lib/frontend-stack.ts`](file:///home/robot/Documents/DevOps-DPEI/lib/frontend-stack.ts) | Edge performance and defense-in-depth security response headers (HSTS, CSP, nosniff). |
 
 ---
 

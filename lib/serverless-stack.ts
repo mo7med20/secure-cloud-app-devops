@@ -20,6 +20,8 @@ export class ServerlessStack extends cdk.Stack {
   public readonly recordsLambda: lambda.Function;
   public readonly authorizer: apigw.CognitoUserPoolsAuthorizer;
   public readonly requestValidator: apigw.RequestValidator;
+  public readonly userPool: cognito.UserPool;
+  public readonly userPoolClient: cognito.UserPoolClient;
 
   constructor(scope: Construct, id: string, props: ServerlessStackProps) {
     super(scope, id, props);
@@ -42,11 +44,16 @@ export class ServerlessStack extends cdk.Stack {
       },
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
+    this.userPool = userPool;
 
-    userPool.addClient('MedPayOidcClient', {
+    this.userPoolClient = userPool.addClient('MedPayOidcClient', {
       oAuth: {
         flows: { authorizationCodeGrant: true },
         scopes: [cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
+      },
+      authFlows: {
+        userPassword: true,
+        adminUserPassword: true,
       },
     });
 
@@ -110,6 +117,36 @@ export class ServerlessStack extends cdk.Stack {
         dataTraceEnabled: false,
         accessLogDestination: new apigw.LogGroupLogDestination(apiAccessLogs),
         accessLogFormat: apigw.AccessLogFormat.jsonWithStandardFields(),
+      },
+      defaultCorsPreflightOptions: {
+        allowOrigins: apigw.Cors.ALL_ORIGINS,
+        allowMethods: ['GET', 'POST', 'OPTIONS'],
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+        ],
+      },
+    });
+
+    // Gateway Responses for CORS on 4XX and 5XX responses (WAF blocks, validation errors, 401s)
+    this.api.addGatewayResponse('Default4xxWithCors', {
+      type: apigw.ResponseType.DEFAULT_4XX,
+      responseHeaders: {
+        'Access-Control-Allow-Origin': "'*'",
+        'Access-Control-Allow-Headers': "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        'Access-Control-Allow-Methods': "'GET,POST,OPTIONS'",
+      },
+    });
+
+    this.api.addGatewayResponse('Default5xxWithCors', {
+      type: apigw.ResponseType.DEFAULT_5XX,
+      responseHeaders: {
+        'Access-Control-Allow-Origin': "'*'",
+        'Access-Control-Allow-Headers': "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        'Access-Control-Allow-Methods': "'GET,POST,OPTIONS'",
       },
     });
 
@@ -197,6 +234,25 @@ export class ServerlessStack extends cdk.Stack {
     new wafv2.CfnWebACLAssociation(this, 'ApiWafAssociation', {
       resourceArn: this.api.deploymentStage.stageArn,
       webAclArn: webAcl.attrArn,
+    });
+
+    // Stack Outputs for Frontend Configuration and Live AWS Testing
+    new cdk.CfnOutput(this, 'UserPoolIdOutput', {
+      value: userPool.userPoolId,
+      description: 'Cognito User Pool ID',
+      exportName: 'MedPayUserPoolId',
+    });
+
+    new cdk.CfnOutput(this, 'UserPoolClientIdOutput', {
+      value: this.userPoolClient.userPoolClientId,
+      description: 'Cognito User Pool Client ID',
+      exportName: 'MedPayUserPoolClientId',
+    });
+
+    new cdk.CfnOutput(this, 'ApiEndpointOutput', {
+      value: this.api.url,
+      description: 'API Gateway Live Endpoint URL',
+      exportName: 'MedPayApiEndpoint',
     });
   }
 }

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Secure Cloud Applications, DevOps & Compliance by Design Capstone",
   "scripts": {
+    "start": "python3 -m http.server 3000 --directory src/frontend",
     "build:go": "mkdir -p dist/records && cd src && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o ../dist/records/bootstrap ./lambda-functions/records/main.go",
     "test:go": "cd src && go test -v ./...",
     "build": "npm run build:go && tsc",

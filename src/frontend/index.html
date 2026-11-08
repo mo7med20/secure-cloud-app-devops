@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedPay Vault — Secure Healthcare & Payment Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-shield">🛡️</div>
+      <div>
+        <h1 class="logo-title">MedPay Vault</h1>
+        <p class="logo-subtitle">Secure Cloud Applications, DevOps & Compliance by Design</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="compliance-badges">
+        <span class="badge badge-hipaa">HIPAA §164</span>
+        <span class="badge badge-pci">PCI-DSS v4.0</span>
+        <span class="badge badge-gdpr">GDPR Art. 32</span>
+        <span class="badge badge-kms">KMS Encrypted</span>
+      </div>
+      <button id="btn-config" class="btn-secondary" title="Configure Live AWS Endpoints">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Live AWS Status Banner -->
+  <div class="status-banner">
+    <div class="status-item">
+      <span class="pulse-dot"></span>
+      <span>API Gateway: <strong id="lbl-api-status">Connected</strong></span>
+    </div>
+    <div class="status-item">
+      <span>Active Identity: <strong id="lbl-active-role" class="text-cyan">Doctor (dr.ahmed@medpay.org)</strong></span>
+    </div>
+    <div class="status-item">
+      <span>RBAC Group: <strong id="lbl-active-group" class="text-green">Doctors</strong></span>
+    </div>
+    <div class="status-item">
+      <span>ABAC Dept: <strong id="lbl-active-dept" class="text-yellow">Cardiology</strong></span>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Configurable API Endpoint & Cognito) -->
+  <div id="config-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚙️ Live AWS Environment Configuration</h3>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="cfg-api-url">Amazon API Gateway Base URL:</label>
+        <input type="text" id="cfg-api-url" placeholder="https://{api-id}.execute-api.us-east-1.amazonaws.com/v1">
+        <small>Obtained from CDK output <code>MedPayServerlessStack.ApiEndpointOutput</code></small>
+
+        <label for="cfg-auth-token" class="mt-3">Authorization Bearer JWT Token:</label>
+        <textarea id="cfg-auth-token" rows="4" placeholder="Paste Cognito ID Token (JWT) here, or use the quick role switcher below."></textarea>
+        
+        <div class="role-selector-box mt-3">
+          <span>Quick Token Switcher:</span>
+          <div class="btn-group">
+            <button id="btn-role-doctor" class="btn-chip active">Doctor (Cardiology)</button>
+            <button id="btn-role-patient" class="btn-chip">Patient</button>
+            <button id="btn-role-none" class="btn-chip">No Token (Unauthorized)</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-config" class="btn-primary">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Tab Navigation -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="records">🏥 1. Medical Records (Lambda + DynamoDB)</button>
+      <button class="tab-btn" data-tab="charge">💳 2. Payment Gateway (ECS Fargate + Secrets)</button>
+      <button class="tab-btn" data-tab="security">🛡️ 3. Security & WAF Attack Simulator</button>
+      <button class="tab-btn" data-tab="architecture">📊 4. Cloud Architecture & Compliance Map</button>
+    </nav>
+
+    <!-- Tab 1: Medical Records -->
+    <section id="tab-records" class="tab-content active">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <h3>Query Patient ePHI Records</h3>
+            <span class="endpoint-badge">GET /records</span>
+          </div>
+          <p class="card-desc">
+            Calls the Go serverless Lambda in private VPC subnets. Amazon Cognito validates the JWT token; Lambda verifies the caller's RBAC role and queries customer-KMS encrypted DynamoDB.
+          </p>
+
+          <form id="form-records">
+            <label for="input-patient-id">Patient ID (Regex: <code>^[a-zA-Z0-9_-]{3,36}$</code>):</label>
+            <div class="input-with-presets">
+              <input type="text" id="input-patient-id" value="PAT-9001" required>
+              <div class="preset-chips">
+                <button type="button" class="chip" data-set="PAT-9001">PAT-9001</button>
+                <button type="button" class="chip" data-set="PAT-10029">PAT-10029</button>
+                <button type="button" class="chip chip-danger" data-set="1' OR '1'='1" title="Test SQL Injection">1' OR '1'='1</button>
+              </div>
+            </div>
+
+            <div class="form-actions mt-4">
+              <button type="submit" class="btn-primary" id="btn-fetch-records">
+                <span>Fetch Encrypted Record</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card response-card">
+          <div class="card-header">
+            <h3>Response Inspector</h3>
+            <span id="badge-records-status" class="status-tag status-idle">Ready</span>
+          </div>
+          <div class="meta-row">
+            <span>Latency: <strong id="lbl-records-time">-</strong></span>
+            <span>Security Header: <strong class="text-green">Strict-Transport-Security</strong></span>
+          </div>
+          <pre id="output-records" class="code-box"><code>// Click "Fetch Encrypted Record" to inspect API response...</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Payment Gateway -->
+    <section id="tab-charge" class="tab-content">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <h3>Process Tokenized Payment</h3>
+            <span class="endpoint-badge endpoint-post">POST /charge</span>
+          </div>
+          <p class="card-desc">
+            Routes through API Gateway VPC Link to the internal Network Load Balancer (NLB) in private subnets. The hardened, distroless Go container in ECS Fargate verifies PCI tokens and injects third-party gateway keys via AWS Secrets Manager.
+          </p>
+
+          <form id="form-charge">
+            <label for="input-charge-patient">Patient ID:</label>
+            <input type="text" id="input-charge-patient" value="PAT-9001" required>
+
+            <label for="input-charge-amount" class="mt-3">Amount (USD):</label>
+            <input type="number" id="input-charge-amount" value="150.00" step="0.01" min="0.01" max="100000" required>
+
+            <label for="select-charge-currency" class="mt-3">Currency:</label>
+            <select id="select-charge-currency">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+
+            <div class="form-actions mt-4">
+              <button type="submit" class="btn-primary" id="btn-submit-charge">
+                <span>Authorize & Process Charge</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card response-card">
+          <div class="card-header">
+            <h3>Transaction Result</h3>
+            <span id="badge-charge-status" class="status-tag status-idle">Ready</span>
+          </div>
+          <div class="meta-row">
+            <span>PCI Tokenization: <strong class="text-green">Active</strong></span>
+            <span>Secrets Manager: <strong class="text-cyan">Injected at Runtime</strong></span>
+          </div>
+          <pre id="output-charge" class="code-box"><code>// Submit payment to inspect the tokenized transaction...</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Live Security & WAF Attack Simulator -->
+    <section id="tab-security" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h3>🛡️ Live Security & WAF Attack Simulator</h3>
+          <span class="badge badge-pci">Senior DevSecOps Demonstration</span>
+        </div>
+        <p class="card-desc">
+          Click any attack vector below to test the live defense-in-depth perimeter against AWS WAFv2, API Gateway RequestValidators, and Cognito JWT Authorizers.
+        </p>
+
+        <div class="attacks-grid mt-4">
+          <!-- Attack 1: SQL Injection -->
+          <div class="attack-card">
+            <div class="attack-badge">OWASP A03:2021</div>
+            <h4>1. SQL Injection (SQLi)</h4>
+            <p>Injects malicious SQL syntax (<code>PAT-9001' OR 1=1--</code>) into query parameters.</p>
+            <div class="expected-box">
+              <span>Expected:</span> <strong>403 Forbidden (Blocked by AWS WAF SQLi Rule)</strong>
+            </div>
+            <button id="btn-attack-sqli" class="btn-danger mt-3">⚡ Launch SQLi Attack</button>
+          </div>
+
+          <!-- Attack 2: Cross-Site Scripting (XSS) -->
+          <div class="attack-card">
+            <div class="attack-badge">OWASP A03:2021</div>
+            <h4>2. Cross-Site Scripting (XSS)</h4>
+            <p>Injects JavaScript payload (<code>&lt;script&gt;alert('xss')&lt;/script&gt;</code>) into the request.</p>
+            <div class="expected-box">
+              <span>Expected:</span> <strong>400 / 403 (Blocked by RequestValidator / WAF)</strong>
+            </div>
+            <button id="btn-attack-xss" class="btn-danger mt-3">⚡ Launch XSS Attack</button>
+          </div>
+
+          <!-- Attack 3: Missing / Invalid JWT -->
+          <div class="attack-card">
+            <div class="attack-badge">OWASP A01:2021</div>
+            <h4>3. Broken Authentication (BOLA)</h4>
+            <p>Attempts to access patient medical records without supplying a valid Cognito JWT.</p>
+            <div class="expected-box">
+              <span>Expected:</span> <strong>401 Unauthorized (Blocked by Cognito Authorizer)</strong>
+            </div>
+            <button id="btn-attack-auth" class="btn-danger mt-3">⚡ Launch Auth Bypass</button>
+          </div>
+
+          <!-- Attack 4: Rate Limiting / DDoS -->
+          <div class="attack-card">
+            <div class="attack-badge">OWASP A04:2021</div>
+            <h4>4. Volumetric Flood / DoS</h4>
+            <p>Dispatches a burst of 115 requests to exceed the 100 req/5m WAF threshold.</p>
+            <div class="expected-box">
+              <span>Expected:</span> <strong>429 / 403 (Blocked by AWS WAF RateLimitRule)</strong>
+            </div>
+            <button id="btn-attack-flood" class="btn-danger mt-3">⚡ Launch Rate Limit Flood</button>
+          </div>
+        </div>
+
+        <!-- Live Attack Log Window -->
+        <div class="attack-results-container mt-4">
+          <div class="card-header">
+            <h4>Security Telemetry & Live Inspection Console</h4>
+            <button id="btn-clear-log" class="btn-secondary btn-sm">Clear Telemetry</button>
+          </div>
+          <div id="attack-log-console" class="terminal-box">
+            <div class="term-line text-cyan">[System Ready] All AWS defense-in-depth controls active. Select an attack scenario to begin test.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Architecture & Compliance Map -->
+    <section id="tab-architecture" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 MedPay Vault Cloud Architecture & Compliance Map</h3>
+          <span class="badge badge-kms">18 AWS Services Integrated</span>
+        </div>
+        <p class="card-desc">
+          Interactive view of the multi-tier AWS architecture bridging AWS CDK and Terraform via AWS Systems Manager Parameter Store.
+        </p>
+
+        <div class="arch-diagram-box">
+          <div class="arch-layer">
+            <div class="layer-title">Layer 1: Edge Perimeter & Identity</div>
+            <div class="service-cards">
+              <div class="svc-card"><strong>AWS WAFv2</strong><span>Rate Limit (100/5m) + SQLi Rule</span></div>
+              <div class="svc-card"><strong>Amazon Cognito</strong><span>MFA + OAuth/OIDC + RBAC/ABAC</span></div>
+              <div class="svc-card"><strong>Amazon API Gateway</strong><span>REST v1 + Strict Validation + X-Ray</span></div>
+            </div>
+          </div>
+
+          <div class="arch-layer mt-3">
+            <div class="layer-title">Layer 2: Multi-AZ Network & Isolated Compute</div>
+            <div class="service-cards">
+              <div class="svc-card"><strong>Amazon VPC</strong><span>3 Tiers (Public/Private/Isolated)</span></div>
+              <div class="svc-card"><strong>AWS Lambda</strong><span>Go 1.22 Serverless Handler</span></div>
+              <div class="svc-card"><strong>AWS ECS Fargate</strong><span>Hardened Distroless Microservice</span></div>
+              <div class="svc-card"><strong>Network Load Balancer</strong><span>Internal NLB + Private VPC Link</span></div>
+            </div>
+          </div>
+
+          <div class="arch-layer mt-3">
+            <div class="layer-title">Layer 3: Data Security, Observability & Continuous Auditing</div>
+            <div class="service-cards">
+              <div class="svc-card"><strong>Amazon DynamoDB</strong><span>KMS Encrypted + Continuous PITR</span></div>
+              <div class="svc-card"><strong>AWS Secrets Manager</strong><span>Dynamic Runtime Injection</span></div>
+              <div class="svc-card"><strong>AWS Backup & Config</strong><span>Terraform DR Vault + Conformance Packs</span></div>
+              <div class="svc-card"><strong>CloudWatch & X-Ray</strong><span>Centralized Tracing & GuardDuty Monitoring</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>MedPay Vault • Senior DevSecOps Graduation Capstone Project • AWS CDK & Terraform</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

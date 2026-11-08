@@ -1,7 +1,18 @@
 # MedPay Vault: Secure Cloud Applications, DevOps & Compliance by Design
-**5-Member Graduation Capstone Project (AWS CDK + Terraform + Go + GitHub Actions)**
+**5-Member Full-Stack Graduation Capstone Project (AWS CDK + Terraform + Go + CloudFront + GitHub Actions)**
 
+### 👥 Engineering Team & Project Ownership
+* **Mohamed Sameh Saeed** — *Member 1: DevSecOps & Pipeline Lead (CI/CD, SAST/DAST, Secrets)*
+* **Asmaa Nasr Mohamed** — *Member 2: Serverless & Identity Engineer (Cognito Auth, WAF, API Gateway)*
+* **Youssef Usama Mohamed** — *Member 3: Container Security Lead (Docker Hardening, Distroless, ECR, ECS)*
+* **George Nasser Sife** — *Member 4: SRE & Compliance Lead (STRIDE Threat Model, AWS Backup DR, AWS Config)*
+* **Yousef Hosseny Mohammad** — *Member 5: Cloud Architect & Integration Lead (VPC, NLB, Observability)*
+
+> 🌐 **Live AWS Cloud Application:** Deployed live on AWS EC2 at **`http://32.195.85.221/`**!
+> 
 > 📋 **Team Task & Ownership Matrix:** Detailed task assignments, weekly sprint deliverables, and role ownership across all 5 members are documented in [`docs/team-task-assignment-matrix.md`](docs/team-task-assignment-matrix.md).
+>
+> 🚀 **Live AWS Deployment Runbook:** Step-by-step instructions for deploying all stacks, running live security penetration tests, and capturing required grading screenshots are in [`docs/part2-live-aws-runbook.md`](docs/part2-live-aws-runbook.md).
 
 ## Instructor Grading & Deliverable Matrix
 
@@ -27,3 +38,4 @@
 | | **18. Resilience Test (Backup & Restore)** | `docs/screenshots/week4-dr-resilience-test.png` | Member 4 |
 | | **19. App Security Report & Incident Response** | [`docs/week4-incident-response-and-security-report.md`](docs/week4-incident-response-and-security-report.md) | Member 5 |
 | | **20. Final Capstone Presentation & Lessons Learned** | [`docs/week4-capstone-presentation-and-lessons-learned.md`](docs/week4-capstone-presentation-and-lessons-learned.md) | All 5 |
+| **Full-Stack Bonus** | **Interactive Web Portal & Attack Simulator** | [`src/frontend/`](src/frontend/) & [`lib/frontend-stack.ts`](lib/frontend-stack.ts) (S3 + CloudFront CDN + HTTPS) | All 5 |

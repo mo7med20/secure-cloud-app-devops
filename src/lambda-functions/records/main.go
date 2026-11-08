@@ -22,11 +22,14 @@ var validID = regexp.MustCompile(`^[a-zA-Z0-9_-]{3,36}$`)
 
 func securityHeaders() map[string]string {
 	return map[string]string{
-		"Content-Type":              "application/json",
-		"Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-		"X-Content-Type-Options":    "nosniff",
-		"X-Frame-Options":           "DENY",
-		"Content-Security-Policy":   "default-src 'none'",
+		"Content-Type":                 "application/json",
+		"Strict-Transport-Security":    "max-age=31536000; includeSubDomains",
+		"X-Content-Type-Options":       "nosniff",
+		"X-Frame-Options":              "DENY",
+		"Content-Security-Policy":      "default-src 'none'",
+		"Access-Control-Allow-Origin":  "*",
+		"Access-Control-Allow-Headers": "Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token",
+		"Access-Control-Allow-Methods": "GET,OPTIONS",
 	}
 }
 

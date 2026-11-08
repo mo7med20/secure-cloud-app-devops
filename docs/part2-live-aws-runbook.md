@@ -225,6 +225,20 @@ npx cdk deploy MedPayObservabilityStack --require-approval never
 1. Open **AWS Console > CloudWatch > Dashboards > `MedPay-DevSecOps-Unified-Dashboard`** and take a screenshot -> `docs/screenshots/week3-cloudwatch-dashboard.png`.
 2. Open **AWS Console > CloudWatch > X-Ray traces > Service map** -> `docs/screenshots/week3-xray-service-map.png`.
 
+### Step 6.3: Deploy Full-Stack Frontend Portal (`MedPayFrontendStack`)
+Provisions the encrypted Amazon S3 hosting bucket, Amazon CloudFront global distribution with Origin Access Control (OAC), and automatically deploys the frontend web app.
+
+```bash
+npx cdk deploy MedPayFrontendStack --require-approval never
+export FRONTEND_URL=$(aws cloudfront list-distributions --query "DistributionList.Items[0].DomainName" --output text)
+echo "MedPay Web Portal Live HTTPS URL: https://${FRONTEND_URL}"
+```
+
+1. Open `https://${FRONTEND_URL}` in your web browser.
+2. Click **⚙️ Settings**, paste your `$LIVE_API_URL` and `$JWT_TOKEN` (from Step 4).
+3. Test **Patient Records**, **Payment Gateway**, and launch the **Live Attack Simulator** (SQL Injection, XSS, and Rate Limit Flood).
+4. Take a screenshot of the interactive dashboard -> `docs/screenshots/fullstack-web-portal-dashboard.png`.
+
 ---
 
 ## 7. Member 4 (Compliance Lead) & Member 1: Deploy Terraform DR, AWS Config & Run DAST (Week 4)
