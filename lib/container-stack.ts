@@ -67,7 +67,7 @@ export class ContainerStack extends cdk.Stack {
       cpu: 256,
     });
 
-    props.table.grantReadWriteData(taskDef.taskRole);
+    
     taskDef.taskRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
