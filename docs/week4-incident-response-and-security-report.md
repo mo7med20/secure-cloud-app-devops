@@ -21,17 +21,18 @@ MedPay Vault protects ePHI (HIPAA/GDPR) and payment flows (PCI-DSS) with defense
 
 | Role | Used by | Permissions | Why broader than a single resource (if any) |
 |---|---|---|---|
-| `RecordsLambdaLeastPrivRole` | Records Go Lambda | `dynamodb:GetItem`, `dynamodb:Query` on the records table ARN only; `kms:Decrypt`, `kms:DescribeKey` on the table's CMK only, conditioned on `kms:ViaService = dynamodb.<region>.amazonaws.com`; AWS managed `AWSLambdaVPCAccessExecutionRole`; X-Ray write actions added by CDK for active tracing | VPC ENI actions and X-Ray `Put*` actions do not support resource-level restriction |
+| `RecordsLambdaLeastPrivRole` | Records Go Lambda | `dynamodb:GetItem`, `dynamodb:Query` on the records table ARN only; AWS managed `AWSLambdaVPCAccessExecutionRole`; X-Ray write actions added by CDK for active tracing | VPC ENI actions and X-Ray `Put*` actions do not support resource-level restriction |
 | Charge ECS **task role** | Charge container (application code) | X-Ray `PutTraceSegments`, `PutTelemetryRecords` only. No DynamoDB access, because the service does not use the table | X-Ray actions do not support resource-level restriction |
 | Charge ECS **task execution role** (CDK-generated) | ECS agent (pull image, write logs, inject secrets) | ECR pull on the `medpay-charge-service` repo, `logs:CreateLogStream/PutLogEvents` on the container log group, `secretsmanager:GetSecretValue` on `PaymentGatewaySecret` only, `kms:Decrypt` for the secret's key | `ecr:GetAuthorizationToken` is account-level by design |
-| `MedPayGitHubActionsPipelineRole` | GitHub Actions | Assumed via OIDC (`sts:AssumeRoleWithWebIdentity`); trust policy restricted to `repo:mo7med20/secure-cloud-app-devops:*` | No static credentials stored in GitHub |
+| `MedPayGitHubActionsPipelineRole` | GitHub Actions | Assumed via OIDC (`sts:AssumeRoleWithWebIdentity`); trust policy restricted to `repo:mo7med20/secure-cloud-app-devops:*`. No permissions policy is attached yet; it must be scoped to the deployment actions the pipeline needs | No static credentials stored in GitHub |
 | `medpay-aws-backup-role` | AWS Backup | AWS managed `AWSBackupServiceRolePolicyForBackup`; trusted only by `backup.amazonaws.com` | Managed policy provided by AWS for the service |
+
+**Note on the Records Lambda:** the function currently returns a static response (it makes no DynamoDB calls yet), so the DynamoDB statement is provisioned for the target design and is not yet exercised. Once the Lambda reads the table, `kms:Decrypt` and `kms:DescribeKey` on the table's customer-managed key (conditioned on `kms:ViaService = dynamodb.<region>.amazonaws.com`) must be added to the role, because the table is encrypted with a CMK.
 
 **Design principles applied**
 - Actions are listed explicitly (no `dynamodb:*`, no `Scan`, no write actions for the read-only Records API).
 - Resources are scoped to specific ARNs. Every remaining `*` is documented in the table above and in the `cdk-nag` suppressions in `bin/medpay-vault.ts`.
 - Roles are separated per workload. The Lambda, the container task, the ECS agent, the pipeline and the backup service never share a role.
-- The KMS permission is attached to the role (identity policy), not to the key policy, so the key policy needs no per-workload changes.
 
 ---
 
@@ -46,7 +47,7 @@ MedPay Vault protects ePHI (HIPAA/GDPR) and payment flows (PCI-DSS) with defense
 | Cognito RBAC groups | `lib/serverless-stack.ts` | `docs/screenshots/week2-cognito-rbac-groups.png` |
 | ECR scan on push | `lib/container-stack.ts` | `docs/screenshots/week3-ecr-scan-results.png` |
 | Unified dashboard + alarms | `lib/observability-stack.ts` | `docs/screenshots/week3-cloudwatch-dashboard.png` |
-| Distributed tracing | X-Ray (API Gateway, Lambda, Charge service) | `docs/screenshots/week3-xray-service-map.png` |
+| Distributed tracing | X-Ray (API Gateway, Lambda; the Charge service is not yet instrumented with the X-Ray SDK) | `docs/screenshots/week3-xray-service-map.png` |
 | Backup & restore | `terraform/main.tf` | `docs/screenshots/week4-dr-resilience-test.png` |
 | Continuous compliance | AWS Config conformance pack | `docs/screenshots/week4-config-conformance-pack.png` |
 
@@ -162,3 +163,7 @@ Forensic data sources: API Gateway access logs, container logs, VPC Flow Logs (a
 | `cdk-nag` suppressions for IAM wildcards (ENI, X-Ray, ECR token) | Documented in Part 2 | Re-review on every IAM change |
 | Single NAT gateway (cost-optimized capstone) | Two AZs for compute | One NAT gateway per AZ in production |
 | Capstone uses `RemovalPolicy.DESTROY` | Enables zero-cost teardown | Switch to `RETAIN` for production data stores |
+| Records Lambda returns a static response (no DynamoDB calls yet) | DynamoDB permissions are provisioned but unused | Read from the table and add `kms:Decrypt` on the CMK (see Part 2) |
+| Charge service not instrumented with the X-Ray SDK, and deployed with 0 tasks in the demo (no image pushed) | API Gateway and Lambda appear in the X-Ray service map; Charge widgets are empty | Add the X-Ray SDK to the Go service, push the image, run 2 tasks |
+| GuardDuty Runtime Monitoring was not enabled in the demo account (service subscription missing) | Detector is created only when `enableGuardDuty` is not `false`; the alert rule is deployed regardless | Enable GuardDuty in the account before deploying |
+| Pipeline role has a trust policy but no permissions policy attached | Trust is restricted to this repository | Attach a policy scoped to the deployment actions the pipeline needs |
