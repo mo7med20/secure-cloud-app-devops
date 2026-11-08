@@ -25,18 +25,22 @@ export class ObservabilityStack extends cdk.Stack {
     // 1. Amazon GuardDuty Runtime Security for ECS Fargate
     // NOTE: only one detector is allowed per account/region. If one already exists,
     // delete it first or import it instead of creating a new one.
-    new guardduty.CfnDetector(this, 'MedPayGuardDutyRuntimeDetector', {
-      enable: true,
-      features: [
-        {
-          name: 'RUNTIME_MONITORING',
-          status: 'ENABLED',
-          additionalConfiguration: [
-            { name: 'ECS_FARGATE_AGENT_MANAGEMENT', status: 'ENABLED' },
-          ],
-        },
-      ],
-    });
+        const enableGuardDuty =
+      String(this.node.tryGetContext('enableGuardDuty') ?? 'true') !== 'false';
+    if (enableGuardDuty) {
+      new guardduty.CfnDetector(this, 'MedPayGuardDutyRuntimeDetector', {
+        enable: true,
+        features: [
+          {
+            name: 'RUNTIME_MONITORING',
+            status: 'ENABLED',
+            additionalConfiguration: [
+              { name: 'ECS_FARGATE_AGENT_MANAGEMENT', status: 'ENABLED' },
+            ],
+          },
+        ],
+      });
+    }
 
     // 2. Security alert topic (target of CloudWatch Alarms + GuardDuty EventBridge rule)
     const alertTopic = new sns.Topic(this, 'SecurityAlertsTopic', {
@@ -65,9 +69,8 @@ export class ObservabilityStack extends cdk.Stack {
       statistic: 'Sum',
       period: cdk.Duration.minutes(5),
       dimensionsMap: {
-        WebACL: 'MedPayWafMetrics', // visibilityConfig.metricName of MedPayApiWafAcl
-        Region: this.region,
-        Rule: 'ALL',
+        Resource: props.api.deploymentStage.stageArn,
+        ResourceType: 'APIGW',
       },
     });
 
