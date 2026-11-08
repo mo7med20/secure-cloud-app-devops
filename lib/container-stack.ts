@@ -38,6 +38,7 @@ export class ContainerStack extends cdk.Stack {
       encryptionKey: kmsKey,
       imageTagMutability: ecr.TagMutability.IMMUTABLE,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
+       emptyOnDelete: true,
     });
     this.ecrRepo.addLifecycleRule({
       maxImageCount: 30,
@@ -66,7 +67,17 @@ export class ContainerStack extends cdk.Stack {
       memoryLimitMiB: 512,
       cpu: 256,
     });
-
+        // Allow the ECS agent (execution role) to decrypt the KMS-encrypted secret
+    taskDef.obtainExecutionRole().addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: ['kms:Decrypt', 'kms:DescribeKey'],
+        resources: [kmsKey.keyArn],
+        conditions: {
+          StringEquals: { 'kms:ViaService': `secretsmanager.${this.region}.amazonaws.com` },
+        },
+      })
+    );
     
     taskDef.taskRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
@@ -123,11 +134,12 @@ export class ContainerStack extends cdk.Stack {
       ec2.Port.tcp(443),
       'Allow outbound HTTPS to AWS APIs (ECR, Secrets Manager, DynamoDB, X-Ray)'
     );
+      const desiredCount = Number(this.node.tryGetContext('desiredCount') ?? 2);
 
     this.ecsService = new ecs.FargateService(this, 'ChargeFargateService', {
       cluster,
       taskDefinition: taskDef,
-      desiredCount: 2, // Multi-AZ resilience
+       desiredCount,
       securityGroups: [containerSg],
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
       assignPublicIp: false,
