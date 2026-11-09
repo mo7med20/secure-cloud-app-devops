@@ -2,9 +2,16 @@
 **Project 5:** Secure Cloud Applications, DevOps & Compliance by Design
 **Execution:** 4-Week Syllabus mapped to 5 Team Members
 
+### 👥 Engineering Team Roster
+1. **Mohamed Sameh Saeed** — *Member 1: DevSecOps & Pipeline Lead*
+2. **Asmaa Nasr Mohamed** — *Member 2: Serverless & Identity Engineer*
+3. **Youssef Usama Mohamed** — *Member 3: Container Security Lead*
+4. **George Nasser Sife** — *Member 4: SRE & Compliance Lead*
+5. **Yousef Hosseny Mohammad** — *Member 5: Cloud Architect & Integration Lead*
+
 ---
 
-## 👤 Member 1: DevSecOps & Pipeline Lead
+## 👤 Mohamed Sameh Saeed (Member 1: DevSecOps & Pipeline Lead)
 **Primary Focus:** CI/CD pipelines, automated security scanning, and artifact signing.
 
 ### Week 1: Secure SDLC & CI/CD Security
@@ -32,7 +39,7 @@
 
 ---
 
-## 👤 Member 2: Serverless & Identity Engineer
+## 👤 Asmaa Nasr Mohamed (Member 2: Serverless & Identity Engineer)
 **Primary Focus:** API Gateway, AWS Lambda, Cognito authentication, and Web Application Firewall (WAF).
 
 ### Week 1: Secure SDLC & CI/CD Security
@@ -57,7 +64,7 @@
 
 ---
 
-## 👤 Member 3: Container Security Lead
+## 👤 Youssef Usama Mohamed (Member 3: Container Security Lead)
 **Primary Focus:** Docker hardening, Amazon ECR, ECS Fargate, and Runtime Secrets.
 
 ### Week 1: Secure SDLC & CI/CD Security
@@ -79,7 +86,7 @@
 
 ---
 
-## 👤 Member 4: SRE & Compliance Lead
+## 👤 George Nasser Sife (Member 4: SRE & Compliance Lead)
 **Primary Focus:** Threat modeling, DR/Backups, AWS Config, and Framework Mapping (HIPAA/PCI-DSS/GDPR).
 
 ### Week 1: Secure SDLC & CI/CD Security
@@ -101,7 +108,7 @@
 
 ---
 
-## 👤 Member 5: Cloud Architect & Integration Lead
+## 👤 Yousef Hosseny Mohammad (Member 5: Cloud Architect & Integration Lead)
 **Primary Focus:** VPC Networking, IAM Least Privilege, Observability (X-Ray/CloudWatch), and Project Compilation.
 
 ### Week 1: Secure SDLC & CI/CD Security
@@ -111,14 +118,14 @@
 
 ### Week 2: API, Identity & Serverless Security
 - [x] **Task:** Define and enforce strictly scoped execution policies for the Lambda functions (`dynamodb:GetItem`, `dynamodb:Query` only).
-- [x] **Deliverable:** Document the **IAM Least-Privilege Roles** (`lib/serverless-stack.ts`).
+- [x] **Deliverable:** Document the **IAM Least-Privilege Roles** (`lib/serverless-stack.ts`, `docs/screenshots/week2-lambda-iam-role.png` and `docs/reports/Week2-IAM Least-Privilege Roles.pdf`).
 
 ### Week 3: Container & Microservices Security
 - [x] **Task:** Configure the Internal Network Load Balancer (NLB) and VPC Link to bridge API Gateway to ECS Fargate.
 - [x] **Task:** Enable AWS X-Ray distributed tracing on API Gateway, Lambda, and ECS Fargate.
 - [x] **Task:** Deploy the unified Amazon CloudWatch dashboard monitoring API metrics, compute usage, and WAF blocks (`lib/observability-stack.ts`).
 - [x] **Deliverable:** Produce the **Microservice Architecture** documentation.
-- [ ] **Deliverable:** Capture screenshots of the **Monitoring Dashboard** (`docs/screenshots/week3-cloudwatch-dashboard.png`, `docs/screenshots/week3-xray-service-map.png`).
+- [x] **Deliverable:** Capture screenshots of the **Monitoring Dashboard** (`docs/screenshots/week3-cloudwatch-dashboard.png`, `docs/screenshots/week3-xray-service-map.png` and `docs/reports/Week 3 Monitoring Dashboard (X-Ray & CloudWatch).pdf`).
 
 ### Week 4: Compliance, Resilience & Operations
 - [x] **Task:** Ensure Amazon GuardDuty Runtime Monitoring is active and capturing container findings (`lib/observability-stack.ts`).
