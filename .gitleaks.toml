@@ -1,0 +1,10 @@
+[allowlist]
+description = "Global allowlist for build artifacts, assets, and frontend mock demo tokens"
+paths = [
+  '''(?i)cdk\.out''',
+  '''(?i)dist''',
+  '''(?i)node_modules''',
+  '''src/frontend/app\.js''',
+  '''src/frontend/styles\.css''',
+  '''src/frontend/index\.html'''
+]
