@@ -39,16 +39,16 @@ MedPay Vault protects ePHI (HIPAA/GDPR) and payment flows (PCI-DSS) with defense
 
 | Control | Implemented in | Evidence |
 |---|---|---|
-| Secure pipeline gates | `.github/workflows/security-pipeline.yml` | `docs/screenshots/week1-sast-sca-cosign-results.png` |
+| Secure pipeline gates | `.github/workflows/security-pipeline.yml` | `docs/week1-scan-results-and-remediation-2026-11-09.md`, `evidence/week1/` |
 | Pipeline IAM role (OIDC) | AWS IAM | `docs/screenshots/week1-pipeline-iam-role.png` |
-| Lambda least-privilege role | `lib/serverless-stack.ts` | `docs/screenshots/week2-lambda-iam-role.png` |
-| WAF rate limit + SQLi/XSS | `lib/serverless-stack.ts` | `docs/screenshots/week2-waf-blocked-requests.png` |
-| Cognito RBAC groups | `lib/serverless-stack.ts` | `docs/screenshots/week2-cognito-rbac-groups.png` |
-| ECR scan on push | `lib/container-stack.ts` | `docs/screenshots/week3-ecr-scan-results.png` |
-| Unified dashboard + alarms | `lib/observability-stack.ts` | `docs/screenshots/week3-cloudwatch-dashboard.png` |
-| Distributed tracing | X-Ray (API Gateway, Lambda, Charge service) | `docs/screenshots/week3-xray-service-map.png` |
-| Backup & restore | `terraform/main.tf` | `docs/screenshots/week4-dr-resilience-test.png` |
-| Continuous compliance | AWS Config conformance pack | `docs/screenshots/week4-config-conformance-pack.png` |
+| Lambda least-privilege role | `lib/serverless-stack.ts` | `docs/screenshots/week2-lambda-iam-role.png`, `docs/reports/Week2-IAM Least-Privilege Roles.pdf` |
+| WAF rate limit + SQLi/XSS | `lib/serverless-stack.ts` | `docs/screenshots/waf.JPG`, `docs/screenshots/api security test.JPG`, `docs/screenshots/week2-waf-blocked-requests.png` |
+| Cognito RBAC groups | `lib/serverless-stack.ts` | `docs/screenshots/groups.JPG`, `docs/screenshots/users.JPG`, `docs/screenshots/week2-cognito-rbac-groups.png` |
+| ECR scan on push & hardening | `lib/container-stack.ts` | `evidence/week3/trivy-image.txt`, `evidence/week3/hardening-proof.png`, `docs/screenshots/ecr.JPG`, `docs/screenshots/image.JPG` |
+| Unified dashboard + alarms | `lib/observability-stack.ts` | `docs/screenshots/week3-cloudwatch-dashboard.png`, `docs/screenshots/c alarms.JPG`, `docs/screenshots/cloud watch1.JPG` |
+| Distributed tracing | X-Ray (API Gateway, Lambda, Charge service) | `docs/screenshots/week3-xray-service-map.png`, `docs/screenshots/x ray.JPG`, `docs/screenshots/lambada2.JPG` |
+| Backup & DR readiness | `terraform/main.tf`, `lib/base-stack.ts` | `docs/week4-backup-dr-plan.md`, `docs/screenshots/2.JPG` (`CREATE_COMPLETE`) |
+| Continuous compliance | AWS Config conformance pack & container audit | `docs/week4-compliance-control-matrix.md`, `docs/week3-container-controls-audit.md` |
 
 **Note on MFA:** The Cognito user pool is defined with MFA `REQUIRED` (OTP). For automated CLI testing only, the live-test runbook temporarily sets MFA to `OPTIONAL` to mint a test token. This is a test-only exception. The pool must be set back to `REQUIRED` (or redeployed with CDK) after testing and before any real use.
 

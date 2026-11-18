@@ -127,10 +127,13 @@ aws cognito-idp admin-create-user \
   --user-attributes Name=email,Value=dr.ahmed@medpay.org Name=custom:department,Value=Cardiology \
   --message-action SUPPRESS
 
+# Generate a strong runtime test password (never hardcode credentials)
+export TEST_PW="$(openssl rand -base64 16)A1!"
+
 aws cognito-idp admin-set-user-password \
   --user-pool-id "$USER_POOL_ID" \
   --username "dr.ahmed@medpay.org" \
-  --password "MedPay#Secure2026!" \
+  --password "$TEST_PW" \
   --permanent
 
 aws cognito-idp admin-add-user-to-group \
@@ -143,7 +146,7 @@ export JWT_TOKEN=$(aws cognito-idp admin-initiate-auth \
   --user-pool-id "$USER_POOL_ID" \
   --client-id "$CLIENT_ID" \
   --auth-flow ADMIN_USER_PASSWORD_AUTH \
-  --auth-parameters USERNAME=dr.ahmed@medpay.org,PASSWORD='MedPay#Secure2026!' \
+  --auth-parameters USERNAME=dr.ahmed@medpay.org,PASSWORD="$TEST_PW" \
   --query "AuthenticationResult.IdToken" --output text)
 
 echo "Minted Cognito OIDC JWT Token successfully."

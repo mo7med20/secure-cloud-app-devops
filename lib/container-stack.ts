@@ -92,8 +92,10 @@ export class ContainerStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
+    const imageTag = this.node.tryGetContext('imageTag') ?? 'latest';
+
     const appContainer = taskDef.addContainer('ChargeGoContainer', {
-      image: ecs.ContainerImage.fromEcrRepository(this.ecrRepo, 'latest'),
+      image: ecs.ContainerImage.fromEcrRepository(this.ecrRepo, imageTag),
       readonlyRootFilesystem: true,
       user: '65532:65532',
       secrets: {

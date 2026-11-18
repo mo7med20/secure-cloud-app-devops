@@ -10,3 +10,6 @@ dist/
 *.tfplan
 .env
 *.sarif
+aws/
+awscliv2/
+awscliv2.zip

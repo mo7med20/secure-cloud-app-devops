@@ -44,7 +44,7 @@ jobs:
       - name: 4. SCA & IaC Vulnerability Scan (Trivy)
         run: |
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
-          trivy fs --severity CRITICAL,HIGH --exit-code 0 .
+          trivy fs --scanners vuln,misconfig --severity CRITICAL,HIGH --exit-code 1 .
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -82,7 +82,7 @@ jobs:
       - name: 2. Scan Container Image for OS & Library CVEs (Trivy)
         run: |
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
-          trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 0 medpay-charge-service:${{ github.sha }}
+          trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 medpay-charge-service:${{ github.sha }}
 
       - name: 3. Install Cosign for Artifact Signing
         uses: sigstore/cosign-installer@v3.5.0

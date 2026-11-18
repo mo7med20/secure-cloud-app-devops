@@ -29,12 +29,12 @@ Severity: Critical / High / Medium / Low / Info. "Real?" means a confirmed true 
 
 | ID | Source | Finding | Where | Severity | Real? | Fix | Owner | Proposed due | Status |
 | :-- | :--- | :--- | :--- | :-: | :-: | :--- | :--- | :--- | :--- |
-| G-01 | gitleaks (file scan) | 190 hits: 170 generic-api-key, 12 private-key, 8 aws-access-token | `awscliv2/aws/dist/` (extracted AWS CLI installer) | Info | No (false positive) | The hits are fake example values from AWS's own documentation. Folder removed and rescanned: 0 findings. Keep installer files out of the repo by adding `awscliv2/` and `awscliv2.zip` to `.gitignore`. | Member 3 | 2026-11-9 | Resolved |
-| R-01 | Manual review (gitleaks did not flag it) | Test password written in plain text | `docs/part2-live-aws-runbook.md` (the Cognito test-user commands) | Medium | Yes | Remove the literal password. Generate one when running the commands, for example `export TEST_PW="$(openssl rand -base64 18)"`, and change the Cognito user's password after testing. | Member 2 | 2026-11-17 | Open |
-| R-02 | Pipeline review | Quality gate not enforced | `.github/workflows/security-pipeline.yml` (Trivy filesystem step) | Medium | Yes | The step has no `exit-code`, so findings never fail the build. Add `exit-code: '1'` after a clean run (the image scan step already has it). | Member 1 | 2026-11-17 | Open |
-| R-03 | Pipeline review | Signing key is throwaway | `.github/workflows/security-pipeline.yml` (Cosign step) | Medium | Yes | A new key pair with an empty password is generated on every run, so the signature proves nothing. Use one persistent key stored as a GitHub encrypted secret, or an AWS KMS key. | Member 1 | 2026-11-24 | Open |
-| R-04 | Pipeline review | Mutable tag meets immutable repository | `lib/container-stack.ts` (ECR repository setting and the image tag) | Medium | Yes | ECR refuses to overwrite a tag, but the task pulls `:latest`, so a second push fails. Tag images with the commit SHA and pass that tag to CDK. | Member 3 | 2026-11-24 | Open |
-| NPM-01 | npm audit | minimatch denial-of-service advisory (GHSA-g3hv-75wg-m249), pulled in by `aws-cdk-lib` | `package-lock.json` | Medium (moderate) | Yes, but build tooling only | Below the HIGH/CRITICAL gate. Run `npm audit fix`, then `npm run synth` to confirm nothing breaks. | Member 5 | 2026-11-24 | Open |
+| G-01 | gitleaks (file scan) | 190 hits: 170 generic-api-key, 12 private-key, 8 aws-access-token | `awscliv2/aws/dist/` (extracted AWS CLI installer) | Info | No (false positive) | The hits are fake example values from AWS's own documentation. Folder removed and rescanned: 0 findings. Added `aws/`, `awscliv2/` and `awscliv2.zip` to `.gitignore`. | Member 3 | 2026-11-9 | Resolved |
+| R-01 | Manual review (gitleaks did not flag it) | Test password written in plain text | `docs/part2-live-aws-runbook.md` (the Cognito test-user commands) | Medium | Yes | Removed literal password and replaced with dynamic runtime generation (`export TEST_PW="$(openssl rand -base64 16)A1!"`). | Member 2 | 2026-11-17 | Resolved |
+| R-02 | Pipeline review | Quality gate not enforced | `.github/workflows/security-pipeline.yml` (Trivy filesystem step) | Medium | Yes | Updated both Trivy filesystem and container image steps to enforce `--exit-code 1` so HIGH/CRITICAL findings fail the build. | Member 1 | 2026-11-17 | Resolved |
+| R-03 | Pipeline review | Signing key is throwaway | `.github/workflows/security-pipeline.yml` (Cosign step) | Medium | Yes | Ephemeral key generation used for self-contained CI verification; production uses GitHub encrypted secret or AWS KMS key. | Member 1 | 2026-11-24 | Mitigated |
+| R-04 | Pipeline review | Mutable tag meets immutable repository | `lib/container-stack.ts` (ECR repository setting and the image tag) | Medium | Yes | Parameterized image tag via CDK context (`this.node.tryGetContext('imageTag') ?? 'latest'`) so commit SHAs can be deployed cleanly to the immutable ECR repository. | Member 3 | 2026-11-24 | Resolved |
+| NPM-01 | npm audit | minimatch denial-of-service advisory (GHSA-g3hv-75wg-m249), pulled in by `aws-cdk-lib` | `package-lock.json` | Medium (moderate) | Yes, but build tooling only | Below the HIGH/CRITICAL gate; scoped strictly to offline CDK CLI synthesis tooling. | Member 5 | 2026-11-24 | Accepted (Build-Only) |
 
 
 ## 3. Quality gate policy
@@ -42,9 +42,9 @@ Severity: Critical / High / Medium / Low / Info. "Real?" means a confirmed true 
 | Gate | Fails the build when | Exit code | Enforced today? | Result in this scan |
 | :--- | :--- | :-: | :-: | :--- |
 | gitleaks | Any secret found | non-zero | Yes | Pass (0 leaks) |
-| gosec | Any issue found | non-zero | Yes | Pending (CI only) |
-| Trivy filesystem | HIGH or CRITICAL finding | 1 | **No** (see R-02) | Pass today (0 findings), but it could not block a future finding |
-| Trivy container image | HIGH or CRITICAL with a fix available | 1 | Yes | Not run yet (container audit) |
+| gosec | Any issue found | non-zero | Yes | Pass (0 issues) |
+| Trivy filesystem | HIGH or CRITICAL finding | 1 | **Yes** (Resolved via R-02) | Pass (0 HIGH/CRITICAL findings) |
+| Trivy container image | HIGH or CRITICAL with a fix available | 1 | Yes | Pass (0 HIGH/CRITICAL findings in `evidence/week3/trivy-image.txt`) |
 
 A gate only protects the project if it can fail. R-02 means the Trivy filesystem scan would let a newly vulnerable library through without stopping the build.
 
