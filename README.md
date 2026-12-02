@@ -14,6 +14,10 @@
 >
 > 🚀 **Live AWS Deployment Runbook:** Step-by-step instructions for deploying all stacks, running live security penetration tests, and capturing required grading screenshots are in [`docs/part2-live-aws-runbook.md`](docs/part2-live-aws-runbook.md).
 
+## 📊 Project Architecture & DevSecOps Infographic
+
+![MedPay Vault: Secure Healthcare & Billing API Engine Infographic](docs/screenshots/medpay-vault-infographic.jpg)
+
 ## Instructor Grading & Deliverable Matrix
 
 | Syllabus Week | Required Deliverable | Repository File / Evidence Location | Owner |
@@ -21,7 +25,7 @@
 | **Week 1: Secure SDLC & CI/CD Security** | **1. Secure Pipeline Architecture** | [`docs/week1-pipeline-architecture.md`](docs/week1-pipeline-architecture.md) & [`.github/workflows/security-pipeline.yml`](.github/workflows/security-pipeline.yml) | Member 1 |
 | | **2. Threat Model (STRIDE)** | [`docs/week1-threat-model.md`](docs/week1-threat-model.md) | Member 4 |
 | | **3. Secure Coding Checklist** | [`docs/week1-secure-coding-checklist.md`](docs/week1-secure-coding-checklist.md) | Member 4 |
-| | **4. SAST/DAST/SCA Results** | [`docs/week1-scan-results-and-remediation-2026-11-09.md`](docs/week1-scan-results-and-remediation-2026-11-09.md), [`evidence/week1/gitleaks-git.txt`](evidence/week1/gitleaks-git.txt), [`evidence/week1/trivy-fs.txt`](evidence/week1/trivy-fs.txt) & [`docs/screenshots/api security test.JPG`](docs/screenshots/api%20security%20test.JPG) | Member 1 |
+| | **4. SAST/DAST/SCA Results** | [`docs/week1-scan-results-and-remediation-2026-11-09.md`](docs/week1-scan-results-and-remediation-2026-11-09.md), [`evidence/week1/gitleaks-git.txt`](evidence/week1/gitleaks-git.txt), [`evidence/week1/trivy-fs.txt`](evidence/week1/trivy-fs.txt), [`docs/screenshots/week1-sast-sca-cosign-results.png`](docs/screenshots/week1-sast-sca-cosign-results.png) & [`docs/screenshots/api security test.JPG`](docs/screenshots/api%20security%20test.JPG) | Member 1 |
 | | **5. Secrets Management Plan** | [`docs/week1-secrets-management-plan.md`](docs/week1-secrets-management-plan.md) | Member 1 |
 | **Week 2: API, Identity & Serverless** | **6. Serverless API Deployment** | [`lib/serverless-stack.ts`](lib/serverless-stack.ts), [`src/lambda-functions/records/main.go`](src/lambda-functions/records/main.go) & [`docs/screenshots/api gateway.JPG`](docs/screenshots/api%20gateway.JPG) | Member 2 |
 | | **7. Cognito Auth Flow (OAuth/OIDC + RBAC/ABAC)** | [`docs/week2-cognito-auth-flow.md`](docs/week2-cognito-auth-flow.md), [`docs/screenshots/groups.JPG`](docs/screenshots/groups.JPG) & [`docs/screenshots/users.JPG`](docs/screenshots/users.JPG) | Member 2 |
