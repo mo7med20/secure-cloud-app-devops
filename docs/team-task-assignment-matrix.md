@@ -78,7 +78,7 @@
 - [x] **Task:** Deploy AWS ECS Fargate tasks using the hardened container image.
 - [x] **Task:** Configure AWS Secrets Manager and inject the `PAYMENT_GATEWAY_SECRET` into the container at runtime.
 - [x] **Deliverable:** Document the **ECS/EKS Security Controls** (`docs/week3-ecs-security-controls.md`, `docs/week3-container-controls-audit.md`).
-- [x] **Deliverable:** Capture and submit the **ECR Scan Results** showing zero vulnerabilities (`evidence/week3/trivy-image.txt`, `docs/screenshots/ecr.JPG`, `docs/screenshots/image.JPG`, `docs/screenshots/week3-ecr-scan-results.png`).
+- [x] **Deliverable:** Capture and submit the **ECR Scan Results** showing zero vulnerabilities (`evidence/week3/trivy-image.txt`, `docs/screenshots/image.JPG`, `docs/screenshots/week3-ecr-scan-results.png`).
 
 ### Week 4: Compliance, Resilience & Operations
 - [x] **Task:** Assist Member 4 by documenting how the container's distroless architecture meets PCI-DSS runtime requirements.
@@ -102,7 +102,7 @@
 ### Week 4: Compliance, Resilience & Operations
 - [x] **Task:** Write the Terraform module (`terraform/main.tf`) to configure AWS Backup vaults, daily backup plans, and AWS Config.
 - [x] **Task:** Deploy AWS Config Conformance Packs for HIPAA/PCI-DSS.
-- [x] **Deliverable:** Document and verify the **Resilience & Multi-AZ Deployment** (`docs/week4-backup-dr-plan.md`, `terraform/main.tf`, `docs/screenshots/2.JPG`).
+- [x] **Deliverable:** Document and verify the **Resilience & Multi-AZ Deployment** (`docs/week4-backup-dr-plan.md`, `terraform/main.tf`, `docs/screenshots/cloud formation.JPG`).
 - [x] **Deliverable:** Create the **Backup/DR Plan** (`docs/week4-backup-dr-plan.md`).
 - [x] **Deliverable:** Map all technical controls to create the **Compliance Control Matrix** (`docs/week4-compliance-control-matrix.md`).
 
