@@ -93,8 +93,8 @@ rm trust-policy.json
 
 ### Step 3.2: Week 1 Deliverable Evidence Capture
 1. Push the repository to GitHub (`git push -u origin main`).
-2. Open the **GitHub Actions** tab and take a screenshot of the green workflow run showing **Gitleaks**, **Gosec**, **Trivy**, **CDK-Nag**, and **Cosign** passing -> save as `docs/screenshots/week1-sast-sca-cosign-results.png`.
-3. Open **AWS Console > IAM > Roles > `MedPayGitHubActionsPipelineRole`** and take a screenshot -> save as `docs/screenshots/week1-pipeline-iam-role.png`.
+2. Open the **GitHub Actions** tab and take a screenshot of the green workflow run showing **Gitleaks**, **Gosec**, **Trivy**, **CDK-Nag**, and **Cosign** passing -> save as `evidence/screenshots/week1-sast-sca-cosign-results.png`.
+3. Open **AWS Console > IAM > Roles > `MedPayGitHubActionsPipelineRole`** and take a screenshot -> save as `evidence/screenshots/week1-pipeline-iam-role.png`.
 
 ---
 
@@ -172,9 +172,9 @@ echo ""
 ```
 
 ### Step 4.4: Week 2 Deliverable Evidence Capture
-1. Save terminal output of Step 4.3 showing `200` (Valid JWT), `401` (No JWT), `403` (SQLi WAF block), and `403/429` (Rate Limit block) -> `docs/screenshots/week2-api-security-test-output.png`.
-2. Screenshot **AWS Console > WAF & Shield > Web ACLs > `MedPayApiWafAcl` > Traffic Overview** -> `docs/screenshots/week2-waf-blocked-requests.png`.
-3. Screenshot **AWS Console > Cognito > User Pools > `MedPayUserPool` > Groups (`Doctors`, `Patients`)** -> `docs/screenshots/week2-cognito-rbac-groups.png`.
+1. Save terminal output of Step 4.3 showing `200` (Valid JWT), `401` (No JWT), `403` (SQLi WAF block), and `403/429` (Rate Limit block) -> `evidence/screenshots/week2-api-security-test-output.png`.
+2. Screenshot **AWS Console > WAF & Shield > Web ACLs > `MedPayApiWafAcl` > Traffic Overview** -> `evidence/screenshots/week2-waf-blocked-requests.png`.
+3. Screenshot **AWS Console > Cognito > User Pools > `MedPayUserPool` > Groups (`Doctors`, `Patients`)** -> `evidence/screenshots/week2-cognito-rbac-groups.png`.
 
 ---
 
@@ -210,8 +210,8 @@ curl -i -X POST "${LIVE_API_URL}/charge" \
 ```
 
 ### Step 5.3: Week 3 Deliverable Evidence Capture
-1. Screenshot **AWS Console > Amazon ECR > `medpay-charge-service` > Vulnerabilities** showing `0 Critical, 0 High` -> `docs/screenshots/week3-ecr-scan-results.png`.
-2. Screenshot terminal output of `POST /charge` returning `{"transaction_id":"TXN-PCI-884120","status":"PCI-DSS Tokenized Charge Processed","secret_loaded":true}` -> `docs/screenshots/week3-ecs-secrets-injection.png`.
+1. Screenshot **AWS Console > Amazon ECR > `medpay-charge-service` > Vulnerabilities** showing `0 Critical, 0 High` -> `evidence/screenshots/week3-ecr-scan-results.png`.
+2. Screenshot terminal output of `POST /charge` returning `{"transaction_id":"TXN-PCI-884120","status":"PCI-DSS Tokenized Charge Processed","secret_loaded":true}` -> `evidence/screenshots/week3-ecs-secrets-injection.png`.
 
 ---
 
@@ -225,8 +225,8 @@ npx cdk deploy MedPayObservabilityStack --require-approval never
 ```
 
 ### Step 6.2: Week 3 Observability Deliverable Evidence Capture
-1. Open **AWS Console > CloudWatch > Dashboards > `MedPay-DevSecOps-Unified-Dashboard`** and take a screenshot -> `docs/screenshots/week3-cloudwatch-dashboard.png`.
-2. Open **AWS Console > CloudWatch > X-Ray traces > Service map** -> `docs/screenshots/week3-xray-service-map.png`.
+1. Open **AWS Console > CloudWatch > Dashboards > `MedPay-DevSecOps-Unified-Dashboard`** and take a screenshot -> `evidence/screenshots/week3-cloudwatch-dashboard.png`.
+2. Open **AWS Console > CloudWatch > X-Ray traces > Service map** -> `evidence/screenshots/week3-xray-service-map.png`.
 
 ### Step 6.3: Deploy Full-Stack Frontend Portal (`MedPayFrontendStack`)
 Provisions the encrypted Amazon S3 hosting bucket, Amazon CloudFront global distribution with Origin Access Control (OAC), and automatically deploys the frontend web app.
@@ -240,7 +240,7 @@ echo "MedPay Web Portal Live HTTPS URL: https://${FRONTEND_URL}"
 1. Open `https://${FRONTEND_URL}` in your web browser.
 2. Click **⚙️ Settings**, paste your `$LIVE_API_URL` and `$JWT_TOKEN` (from Step 4).
 3. Test **Patient Records**, **Payment Gateway**, and launch the **Live Attack Simulator** (SQL Injection, XSS, and Rate Limit Flood).
-4. Take a screenshot of the interactive dashboard -> `docs/screenshots/fullstack-web-portal-dashboard.png`.
+4. Take a screenshot of the interactive dashboard -> `evidence/screenshots/fullstack-web-portal-dashboard.png`.
 
 ---
 
@@ -284,9 +284,9 @@ aws dynamodb restore-table-to-point-in-time \
 3. Re-run the GitHub Actions workflow so the `dast-api-scan` job executes **OWASP ZAP** against the live API Gateway endpoint.
 
 ### Step 7.4: Week 4 Deliverable Evidence Capture
-1. Screenshot **AWS Console > AWS Backup > Jobs** and **DynamoDB > Tables > `*-DR-Restored` (Active)** -> `docs/screenshots/week4-dr-resilience-test.png`.
-2. Screenshot **AWS Console > AWS Config > Conformance packs > `MedPay-HIPAA-PCI-Security-Conformance-Pack`** -> `docs/screenshots/week4-config-conformance-pack.png`.
-3. Screenshot **GitHub Actions > `dast-api-scan` (OWASP ZAP)** -> `docs/screenshots/week4-owasp-zap-dast.png`.
+1. Screenshot **AWS Console > AWS Backup > Jobs** and **DynamoDB > Tables > `*-DR-Restored` (Active)** -> `evidence/screenshots/week4-dr-resilience-test.png`.
+2. Screenshot **AWS Console > AWS Config > Conformance packs > `MedPay-HIPAA-PCI-Security-Conformance-Pack`** -> `evidence/screenshots/week4-config-conformance-pack.png`.
+3. Screenshot **GitHub Actions > `dast-api-scan` (OWASP ZAP)** -> `evidence/screenshots/week4-owasp-zap-dast.png`.
 
 ---
 

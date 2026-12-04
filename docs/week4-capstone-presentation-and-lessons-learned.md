@@ -56,7 +56,7 @@
   5. **cdk-nag (IaC Security):** Validates synthesized CloudFormation templates against `AwsSolutionsChecks`.
   6. **Cosign:** Cryptographically signs container images using Sigstore keyless signing.
   7. **Keyless AWS OIDC:** Eliminates static AWS access keys by exchanging GitHub Actions OIDC tokens for temporary STS session credentials (`MedPayGitHubActionsPipelineRole`).
-* **Evidence:** [Week 1 Pipeline IAM Role Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week1-pipeline-iam-role.png).
+* **Evidence:** [Week 1 Pipeline IAM Role Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week1-pipeline-iam-role.png).
 * **Speaker Notes:** *"By using GitHub OIDC federation, our CI/CD pipeline never stores an AWS secret key in GitHub secrets. Every PR is scanned across 5 automated security gates before synthesis or deployment can proceed."*
 
 ---
@@ -82,7 +82,7 @@
   * **Attribute-Based Access Control (ABAC):** `custom:department` claim (e.g., `Cardiology`, `Billing`) checked in Go Lambda.
   * **Amazon API Gateway:** Edge REST API terminating TLS 1.2+, validating JSON Schemas, and rejecting malformed payloads before compute execution.
   * **AWS Lambda:** Go 1.22 runtime executing in private VPC subnets with active X-Ray tracing.
-* **Evidence:** [Week 2 Lambda IAM Role Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week2-lambda-iam-role.png) and [Week 2 IAM Least-Privilege Roles Report](file:///home/robot/Documents/DevOps-DPEI/docs/reports/Week2-IAM%20Least-Privilege%20Roles.pdf).
+* **Evidence:** [Week 2 Lambda IAM Role Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week2-lambda-iam-role.png) and [Week 2 IAM Least-Privilege Roles Report](file:///home/robot/Documents/DevOps-DPEI/evidence/reports/Week2-IAM%20Least-Privilege%20Roles.pdf).
 * **Speaker Notes:** *"Our Go Lambda function runs with a strictly scoped IAM execution role allowing only GetItem and Query on the specific DynamoDB table ARN, with zero wildcards."*
 
 ---
@@ -98,7 +98,7 @@
   * Test 2 (SQLi Injection `PAT-100' OR 1=1--`): Blocked with `403 Forbidden` by WAF.
   * Test 3 (Rate Limit Flood >100 reqs): Blocked with `403 Forbidden` / `429 Too Many Requests`.
   * Test 4 (Valid Cognito JWT): Returned `200 OK` with encrypted patient medical record.
-* **Evidence:** [Week 2 Live API Test Output Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week2-api-test-output.png).
+* **Evidence:** [Week 2 Live API Test Output Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week2-api-test-output.png).
 * **Speaker Notes:** *"In our live penetration tests against our AWS API Gateway endpoint, malicious traffic was intercepted at the CloudFront/WAF edge without consuming a single millisecond of Lambda compute."*
 
 ---
@@ -134,7 +134,7 @@
   * `RecordsLambdaErrorAlarm`: Triggers if Lambda errors >= 3 in 5 minutes.
 * **AWS X-Ray Distributed Tracing:**
   * Full end-to-end trace mapping from Client → API Gateway Stage → Lambda Context → DynamoDB.
-* **Evidence:** [CloudWatch Dashboard Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week3-cloudwatch-dashboard.png), [CloudWatch Alarms Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week3-cloudwatch-alarms.png), [X-Ray Service Map Screenshot](file:///home/robot/Documents/DevOps-DPEI/docs/screenshots/week3-xray-service-map.png), and [Week 3 Monitoring Dashboard PDF](file:///home/robot/Documents/DevOps-DPEI/docs/reports/Week%203%20Monitoring%20Dashboard%20(X-Ray%20&%20CloudWatch).pdf).
+* **Evidence:** [CloudWatch Dashboard Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week3-cloudwatch-dashboard.png), [CloudWatch Alarms Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week3-cloudwatch-alarms.png), [X-Ray Service Map Screenshot](file:///home/robot/Documents/DevOps-DPEI/evidence/screenshots/week3-xray-service-map.png), and [Week 3 Monitoring Dashboard PDF](file:///home/robot/Documents/DevOps-DPEI/evidence/reports/Week%203%20Monitoring%20Dashboard%20(X-Ray%20&%20CloudWatch).pdf).
 * **Speaker Notes:** *"Our CloudWatch dashboard and X-Ray service map give operations and security teams 100% visibility into system latency, error spikes, and edge attacks in a single unified view."*
 
 ---

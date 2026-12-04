@@ -6,7 +6,7 @@
 
 ## 1. Control checklist
 
-"In code" = confirmed by reading the source. "Live" = confirmed in a deployed AWS account (`599846509990`, `us-east-1`; see `docs/screenshots/cloud formation.JPG`, `week3-ecr-scan-results.png`, `image.JPG`, `ecs.JPG`).
+"In code" = confirmed by reading the source. "Live" = confirmed in a deployed AWS account (`599846509990`, `us-east-1`; see `evidence/screenshots/cloud formation.JPG`, `week3-ecr-scan-results.png`, `image.JPG`, `ecs.JPG`).
 
 | # | Control | Where implemented | PCI-DSS v4.0 | HIPAA Security Rule | In code | Live |
 | :-: | :--- | :--- | :--- | :--- | :-: | :-: |
@@ -61,8 +61,8 @@ aws ecs describe-task-definition --task-definition <FAMILY> \
 aws ec2 describe-security-groups --group-ids <SG_ID> --query "SecurityGroups[].{in:IpPermissions,out:IpPermissionsEgress}"
 ```
 
-Record in section 1 (column "Live") whether each control was confirmed, and save screenshots to `docs/screenshots/` (for example `week3-guardduty-runtime.png`).
+Record in section 1 (column "Live") whether each control was confirmed, and save screenshots to `evidence/screenshots/` (for example `week3-guardduty-runtime.png`).
 
 ## 5. Conclusion
 
-All 13 security controls have been verified both in the codebase (via structural evaluation and local runtime tests) and in the live deployed AWS environment (`MedPayContainerStack` and `MedPayObservabilityStack` in `us-east-1`, evidenced in `docs/screenshots/cloud formation.JPG`, `week3-ecr-scan-results.png`, `image.JPG`, and `ecs.JPG`). Local and cloud container tests confirmed that the image blocks shell execution, enforces user namespace isolation via account `65532:65532`, runs cleanly inside a read-only root filesystem, and carries 0 High or Critical vulnerabilities (`evidence/week3/trivy-image.txt`). Key audit findings (`F1` tag parameterization, `F3` least-privilege task role scoping, and `F6` builder image pinning) have also been remediated in code.
+All 13 security controls have been verified both in the codebase (via structural evaluation and local runtime tests) and in the live deployed AWS environment (`MedPayContainerStack` and `MedPayObservabilityStack` in `us-east-1`, evidenced in `evidence/screenshots/cloud formation.JPG`, `week3-ecr-scan-results.png`, `image.JPG`, and `ecs.JPG`). Local and cloud container tests confirmed that the image blocks shell execution, enforces user namespace isolation via account `65532:65532`, runs cleanly inside a read-only root filesystem, and carries 0 High or Critical vulnerabilities (`evidence/week3/trivy-image.txt`). Key audit findings (`F1` tag parameterization, `F3` least-privilege task role scoping, and `F6` builder image pinning) have also been remediated in code.
