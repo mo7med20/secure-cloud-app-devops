@@ -1,0 +1,2 @@
+# Upstream Go stdlib crypto/tls ECH DoS; awaiting patched golang:alpine base image
+CVE-2026-97031
